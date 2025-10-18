@@ -389,14 +389,42 @@
             <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
                 <span id="themeIcon">🌙</span>
             </button>
-            <h1>Android Code Generator</h1>
-            <p>Generate Fragment and ViewModel boilerplate code instantly</p>
+            <h1><span id="platformTitle">Android</span> Code Generator</h1>
+            <p>Generate <span id="platformDescription">Fragment and ViewModel</span> boilerplate code instantly</p>
         </div>
 
         <div class="input-section">
             <div class="error-message" id="errorMessage"></div>
 
             <form id="generateForm">
+                <div class="form-group">
+                    <label for="platform">Platform</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="radio" id="platform_android" name="platform" value="android" checked>
+                            <label for="platform_android">🤖 Android (Kotlin)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" id="platform_ios" name="platform" value="ios">
+                            <label for="platform_ios">🍎 iOS (Swift)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" id="androidComponentType">
+                    <label for="component_type">Android Component Type</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="radio" id="component_fragment" name="component_type" value="fragment" checked>
+                            <label for="component_fragment">📄 Fragment</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" id="component_activity" name="component_type" value="activity">
+                            <label for="component_activity">📱 Activity</label>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label for="className">Class Name</label>
                     <input
@@ -406,12 +434,12 @@
                         placeholder="e.g., User, Product, Home"
                         required
                     >
-                    <small style="color: #666; margin-top: 5px; display: block;">
+                    <small style="color: #666; margin-top: 5px; display: block;" id="classNameHint">
                         Enter a class name (e.g., "User" will generate UserFragment and UserViewModel)
                     </small>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group" id="fragmentOptions">
                     <span class="section-label">Fragment Base Class</span>
                     <div class="checkbox-group">
                         <div class="checkbox-item">
@@ -433,7 +461,33 @@
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group" id="activityOptions" style="display: none;">
+                    <span class="section-label">Activity Base Class</span>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="radio" id="activity_default" name="activity_base" value="AppCompatActivity" checked>
+                            <label for="activity_default">AppCompatActivity (Default)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" id="activity_base" name="activity_base" value="BaseActivity">
+                            <label for="activity_base">BaseActivity</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" id="activity_success" name="activity_base" value="SuccessActivity">
+                            <label for="activity_success">SuccessActivity</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" id="activity_host" name="activity_base" value="HostActivity">
+                            <label for="activity_host">HostActivity</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="radio" id="activity_main" name="activity_base" value="MainActivity">
+                            <label for="activity_main">MainActivity</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" id="androidViewModelOptions">
                     <span class="section-label">ViewModel Base Class</span>
                     <div class="checkbox-group">
                         <div class="checkbox-item">
@@ -469,7 +523,7 @@
         <div class="output-section" id="outputSection" style="display: none;">
             <div class="code-block">
                 <div class="code-header">
-                    <h2 id="fragmentFilename">Fragment</h2>
+                    <h2 id="fragmentFilename"><span id="viewLabel">Fragment</span></h2>
                     <button class="btn-copy" onclick="copyCode('fragmentCode')">Copy</button>
                 </div>
                 <div class="code-content">
@@ -479,7 +533,7 @@
 
             <div class="code-block">
                 <div class="code-header">
-                    <h2 id="viewmodelFilename">ViewModel</h2>
+                    <h2 id="viewmodelFilename"><span id="viewModelLabel">ViewModel</span></h2>
                     <button class="btn-copy" onclick="copyCode('viewmodelCode')">Copy</button>
                 </div>
                 <div class="code-content">
@@ -507,6 +561,64 @@
         const emptyState = document.getElementById('emptyState');
         const themeToggle = document.getElementById('themeToggle');
         const themeIcon = document.getElementById('themeIcon');
+        const platformRadios = document.querySelectorAll('input[name="platform"]');
+        const componentTypeRadios = document.querySelectorAll('input[name="component_type"]');
+        const platformTitle = document.getElementById('platformTitle');
+        const platformDescription = document.getElementById('platformDescription');
+        const classNameHint = document.getElementById('classNameHint');
+        const androidComponentType = document.getElementById('androidComponentType');
+        const fragmentOptions = document.getElementById('fragmentOptions');
+        const activityOptions = document.getElementById('activityOptions');
+        const androidViewModelOptions = document.getElementById('androidViewModelOptions');
+
+        // Platform switching functionality
+        function updatePlatformUI(platform) {
+            if (platform === 'ios') {
+                platformTitle.textContent = 'iOS';
+                platformDescription.textContent = 'SwiftUI View and ViewModel';
+                classNameHint.textContent = 'Enter a class name (e.g., "User" will generate UserView and UserViewModel)';
+                androidComponentType.style.display = 'none';
+                fragmentOptions.style.display = 'none';
+                activityOptions.style.display = 'none';
+                androidViewModelOptions.style.display = 'none';
+            } else {
+                platformTitle.textContent = 'Android';
+                androidComponentType.style.display = 'block';
+                androidViewModelOptions.style.display = 'block';
+                // Update based on component type
+                const componentType = document.querySelector('input[name="component_type"]:checked').value;
+                updateComponentTypeUI(componentType);
+            }
+        }
+
+        // Component type switching functionality (Fragment vs Activity)
+        function updateComponentTypeUI(componentType) {
+            if (componentType === 'activity') {
+                platformDescription.textContent = 'Activity and ViewModel';
+                classNameHint.textContent = 'Enter a class name (e.g., "User" will generate UserActivity and UserViewModel)';
+                fragmentOptions.style.display = 'none';
+                activityOptions.style.display = 'block';
+            } else {
+                platformDescription.textContent = 'Fragment and ViewModel';
+                classNameHint.textContent = 'Enter a class name (e.g., "User" will generate UserFragment and UserViewModel)';
+                fragmentOptions.style.display = 'block';
+                activityOptions.style.display = 'none';
+            }
+        }
+
+        // Add event listeners to platform radio buttons
+        platformRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                updatePlatformUI(e.target.value);
+            });
+        });
+
+        // Add event listeners to component type radio buttons
+        componentTypeRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                updateComponentTypeUI(e.target.value);
+            });
+        });
 
         // Theme toggle functionality
         function toggleTheme() {
@@ -534,8 +646,11 @@
             e.preventDefault();
 
             const className = classNameInput.value.trim();
-            const fragmentBase = document.querySelector('input[name="fragment_base"]:checked').value;
-            const viewmodelBase = document.querySelector('input[name="viewmodel_base"]:checked').value;
+            const platform = document.querySelector('input[name="platform"]:checked').value;
+            const componentType = document.querySelector('input[name="component_type"]:checked')?.value || 'fragment';
+            const fragmentBase = document.querySelector('input[name="fragment_base"]:checked')?.value || 'Fragment';
+            const activityBase = document.querySelector('input[name="activity_base"]:checked')?.value || 'AppCompatActivity';
+            const viewmodelBase = document.querySelector('input[name="viewmodel_base"]:checked')?.value || 'ViewModel';
 
             if (!className) {
                 showError('Please enter a class name');
@@ -559,7 +674,10 @@
                     },
                     body: JSON.stringify({
                         class_name: className,
+                        platform: platform,
+                        component_type: componentType,
                         fragment_base: fragmentBase,
+                        activity_base: activityBase,
                         viewmodel_base: viewmodelBase
                     })
                 });
