@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m django --version)",
+      "Bash(curl -s http://127.0.0.1:8000/)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

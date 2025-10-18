@@ -1,0 +1,72 @@
+# Specify the version of Docker Compose file format
+# Version 3.8 is widely supported and includes all modern features
+version: '3.8'
+
+# Define the services (containers) that make up your application
+services:
+  # Main web service - your Django application
+  web:
+    # Build the Docker image from the Dockerfile in the current directory
+    build:
+      # Context is the directory containing the Dockerfile
+      context: .
+      # Specify which Dockerfile to use (useful if you have multiple)
+      dockerfile: Dockerfile
+
+    # Name the container for easier identification
+    container_name: code_generator_web
+
+    # Command to run when container starts (overrides Dockerfile CMD if needed)
+    # This runs Django's development server accessible from outside the container
+    command: python manage.py runserver 0.0.0.0:8000
+
+    # Mount volumes to sync code between host and container
+    # This allows live code changes without rebuilding the image
+    volumes:
+      # Syntax: host_path:container_path
+      # Maps current directory to /app in container
+      - .:/app
+      # Named volume for static files to persist across container restarts
+      - static_volume:/app/staticfiles
+
+    # Map ports from container to host machine
+    # Syntax: host_port:container_port
+    # Access the app at http://localhost:8000
+    ports:
+      - "8000:8000"
+
+    # Set environment variables for the Django application
+    environment:
+      # Tell Django to use settings from code_generator.settings module
+      - DJANGO_SETTINGS_MODULE=code_generator.settings
+      # Set to 1 to enable debug mode (set to 0 in production)
+      - DEBUG=1
+      # Database configuration - using SQLite for simplicity
+      # In production, you'd use PostgreSQL or MySQL
+      - DATABASE_URL=sqlite:///db.sqlite3
+
+    # Specify dependencies - services that must start before this one
+    # Currently empty, but you'd add 'db' here if using PostgreSQL
+    depends_on: []
+
+    # Network configuration - allows services to communicate
+    networks:
+      - app_network
+
+    # Restart policy - controls when the container should restart
+    # 'unless-stopped' means always restart unless manually stopped
+    restart: unless-stopped
+
+# Define named volumes that can be shared between containers or persist data
+volumes:
+  # Volume for static files (CSS, JS, images)
+  # This persists even if containers are removed
+  static_volume:
+
+# Define networks for service communication
+networks:
+  # Custom bridge network for all application services
+  # Allows containers to communicate using service names as hostnames
+  app_network:
+    # Bridge driver creates an isolated network on the host
+    driver: bridge

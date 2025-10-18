@@ -1,0 +1,63 @@
+# Ignore Python cache files and directories
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+
+# Ignore virtual environment directories
+venv/
+env/
+ENV/
+.venv
+
+# Ignore SQLite database files (you'll want to use a proper DB in production)
+*.sqlite3
+db.sqlite3
+
+# Ignore Django's local settings and secret files
+local_settings.py
+.env
+.env.local
+
+# Ignore static and media files (these will be collected/generated in the container)
+staticfiles/
+media/
+
+# Ignore IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Ignore Git files and directories
+.git/
+.gitignore
+.gitattributes
+
+# Ignore documentation and markdown files
+*.md
+README.md
+docs/
+
+# Ignore test and coverage files
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Ignore Docker files (no need to copy Docker configs into the image)
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Ignore OS-specific files
+.DS_Store
+Thumbs.db
+
+# Ignore log files
+*.log
+
+# Ignore temporary files
+tmp/
+temp/
