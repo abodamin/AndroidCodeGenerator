@@ -29,6 +29,21 @@ def get_viewmodel_imports(base_class):
     else:
         return 'import androidx.lifecycle.ViewModel'
 
+def get_activity_imports(base_class):
+    """Get appropriate imports based on Activity base class"""
+    if base_class == 'AppCompatActivity':
+        return 'import androidx.appcompat.app.AppCompatActivity'
+    elif base_class == 'BaseActivity':
+        return 'import com.example.app.base.BaseActivity'
+    elif base_class == 'SuccessActivity':
+        return 'import com.example.app.success.SuccessActivity'
+    elif base_class == 'HostActivity':
+        return 'import com.example.app.host.HostActivity'
+    elif base_class == 'MainActivity':
+        return 'import com.example.app.main.MainActivity'
+    else:
+        return 'import androidx.appcompat.app.AppCompatActivity'
+
 def index(request):
     """Render the main page"""
     return render(request, 'generator/index.html')
@@ -41,7 +56,9 @@ def generate_code(request):
             data = json.loads(request.body)
             class_name = data.get('class_name', '')
             platform = data.get('platform', 'android')  # 'android' or 'ios'
+            component_type = data.get('component_type', 'fragment')  # 'fragment' or 'activity'
             fragment_base = data.get('fragment_base', 'Fragment')
+            activity_base = data.get('activity_base', 'AppCompatActivity')
             viewmodel_base = data.get('viewmodel_base', 'ViewModel')
 
             if not class_name:
@@ -60,15 +77,28 @@ def generate_code(request):
                 })
             else:
                 # Generate Android code
-                fragment_code = generate_fragment(class_name, fragment_base)
-                viewmodel_code = generate_viewmodel(class_name, viewmodel_base)
+                if component_type == 'activity':
+                    # Generate Activity
+                    activity_code = generate_activity(class_name, activity_base)
+                    viewmodel_code = generate_viewmodel(class_name, viewmodel_base)
 
-                return JsonResponse({
-                    'fragment': fragment_code,
-                    'viewmodel': viewmodel_code,
-                    'fragment_filename': f"{class_name}Fragment.kt",
-                    'viewmodel_filename': f"{class_name}ViewModel.kt"
-                })
+                    return JsonResponse({
+                        'fragment': activity_code,
+                        'viewmodel': viewmodel_code,
+                        'fragment_filename': f"{class_name}Activity.kt",
+                        'viewmodel_filename': f"{class_name}ViewModel.kt"
+                    })
+                else:
+                    # Generate Fragment
+                    fragment_code = generate_fragment(class_name, fragment_base)
+                    viewmodel_code = generate_viewmodel(class_name, viewmodel_base)
+
+                    return JsonResponse({
+                        'fragment': fragment_code,
+                        'viewmodel': viewmodel_code,
+                        'fragment_filename': f"{class_name}Fragment.kt",
+                        'viewmodel_filename': f"{class_name}ViewModel.kt"
+                    })
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=500)
 
@@ -184,6 +214,155 @@ class {class_name}Fragment : {base_class}() {{
     override fun onDestroyView() {{
         super.onDestroyView()
         _binding = null
+    }}
+}}'''
+
+def generate_activity(class_name, base_class='AppCompatActivity'):
+    """Generate Android Activity code with helpful functions"""
+    # Determine imports based on base class
+    imports = get_activity_imports(base_class)
+
+    return f'''package com.example.app.ui.{class_name.lower()}
+
+import android.os.Bundle
+import android.view.View
+{imports}
+import androidx.activity.viewModels
+import androidx.lifecycle.Observer
+import com.example.app.databinding.Activity{class_name}Binding
+
+class {class_name}Activity : {base_class}() {{
+
+    private lateinit var binding: Activity{class_name}Binding
+    private val viewModel: {class_name}ViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {{
+        super.onCreate(savedInstanceState)
+
+        // Initialize View Binding
+        binding = Activity{class_name}Binding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        setupUI()
+        setupObservers()
+        setupListeners()
+
+        // Load initial data
+        viewModel.loadData()
+    }}
+
+    /**
+     * Initialize UI components and toolbar
+     */
+    private fun setupUI() {{
+        // Setup toolbar if needed
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.apply {{
+            setDisplayHomeAsUpEnabled(true)
+            title = "{class_name}"
+        }}
+
+        // TODO: Initialize other UI components
+    }}
+
+    /**
+     * Setup observers for LiveData/StateFlow from ViewModel
+     */
+    private fun setupObservers() {{
+        viewModel.uiState.observe(this) {{ state ->
+            // TODO: Update UI based on state
+            updateUI(state)
+        }}
+
+        viewModel.isLoading.observe(this) {{ isLoading ->
+            showLoading(isLoading)
+        }}
+
+        viewModel.errorMessage.observe(this) {{ error ->
+            error?.let {{ showError(it) }}
+        }}
+    }}
+
+    /**
+     * Setup click listeners and other event handlers
+     */
+    private fun setupListeners() {{
+        binding.apply {{
+            // TODO: Setup listeners
+            // Example: btnSubmit.setOnClickListener {{ viewModel.onSubmit() }}
+            // Example: fabAdd.setOnClickListener {{ showAddDialog() }}
+        }}
+    }}
+
+    /**
+     * Update UI based on state
+     */
+    private fun updateUI(state: {class_name}UiState) {{
+        binding.apply {{
+            // TODO: Update UI components based on state
+            // Example: tvTitle.text = state.title
+            // Example: recyclerView.adapter?.notifyDataSetChanged()
+        }}
+    }}
+
+    /**
+     * Show/hide loading indicator
+     */
+    private fun showLoading(isLoading: Boolean) {{
+        binding.apply {{
+            progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+            // Optionally disable UI during loading
+            // contentLayout.isEnabled = !isLoading
+        }}
+    }}
+
+    /**
+     * Display error message
+     */
+    private fun showError(message: String) {{
+        // TODO: Show error message (e.g., Snackbar, AlertDialog)
+        // Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+    }}
+
+    /**
+     * Navigate to another activity
+     */
+    private fun navigateToActivity(activityClass: Class<*>) {{
+        // TODO: Implement navigation
+        // startActivity(Intent(this, activityClass))
+    }}
+
+    /**
+     * Show a dialog
+     */
+    private fun showDialog(title: String, message: String) {{
+        // TODO: Implement dialog
+        // AlertDialog.Builder(this)
+        //     .setTitle(title)
+        //     .setMessage(message)
+        //     .setPositiveButton("OK") {{ dialog, _ -> dialog.dismiss() }}
+        //     .show()
+    }}
+
+    /**
+     * Handle back button press
+     */
+    override fun onSupportNavigateUp(): Boolean {{
+        onBackPressed()
+        return true
+    }}
+
+    /**
+     * Handle options menu item selection
+     */
+    override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {{
+        return when (item.itemId) {{
+            android.R.id.home -> {{
+                onBackPressed()
+                true
+            }}
+            else -> super.onOptionsItemSelected(item)
+        }}
     }}
 }}'''
 
