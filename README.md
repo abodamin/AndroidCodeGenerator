@@ -44,31 +44,127 @@ A Django web application that generates Android Fragment and ViewModel boilerpla
 - Search/filter functionality
 - Error handling and logging
 
-## Installation
+## Installation & Setup
 
-1. Make sure you have Python 3 and Django installed:
-```bash
-pip install django
-```
+You can run this project either with Docker (recommended) or without Docker.
 
-2. Navigate to the project directory:
+### Option 1: Running with Docker (Recommended)
+
+Docker provides an isolated environment and ensures the application runs consistently across different systems.
+
+#### Prerequisites
+- Docker installed on your system ([Install Docker](https://docs.docker.com/get-docker/))
+- Docker Compose installed ([Install Docker Compose](https://docs.docker.com/compose/install/))
+
+#### Steps
+
+1. **Clone or navigate to the project directory:**
 ```bash
 cd code_templates_generator
 ```
 
-3. Run migrations:
+2. **Build and start the application:**
+```bash
+docker-compose up --build
+```
+
+3. **Access the application:**
+Open your browser and navigate to:
+```
+http://localhost:8000/
+```
+
+4. **Stop the application:**
+Press `Ctrl + C` in the terminal, or run:
+```bash
+docker-compose down
+```
+
+#### Useful Docker Commands
+
+```bash
+# Start the application (without rebuilding)
+docker-compose up
+
+# Start in detached mode (runs in background)
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop the application
+docker-compose down
+
+# Restart the application
+docker-compose restart
+
+# Run Django commands inside the container
+docker-compose exec web python manage.py migrate
+docker-compose exec web python manage.py createsuperuser
+```
+
+---
+
+### Option 2: Running without Docker
+
+If you prefer to run the application directly on your system without Docker.
+
+#### Prerequisites
+- Python 3.8 or higher
+- pip (Python package manager)
+
+#### Steps
+
+1. **Navigate to the project directory:**
+```bash
+cd code_templates_generator
+```
+
+2. **Create a virtual environment (recommended):**
+```bash
+# Create virtual environment
+python3 -m venv venv
+
+# Activate virtual environment
+# On macOS/Linux:
+source venv/bin/activate
+
+# On Windows:
+venv\Scripts\activate
+```
+
+3. **Install dependencies:**
+```bash
+pip install -r requirements.txt
+```
+
+4. **Run database migrations:**
 ```bash
 python3 manage.py migrate
 ```
 
-4. Start the development server:
+5. **Collect static files:**
+```bash
+python3 manage.py collectstatic --noinput
+```
+
+6. **Start the development server:**
 ```bash
 python3 manage.py runserver
 ```
 
-5. Open your browser and navigate to:
+7. **Access the application:**
+Open your browser and navigate to:
 ```
 http://127.0.0.1:8000/
+```
+
+8. **Stop the server:**
+Press `Ctrl + C` in the terminal
+
+#### Deactivate Virtual Environment
+```bash
+deactivate
 ```
 
 ## Usage
@@ -103,6 +199,11 @@ code_templates_generator/
 │   └── templates/
 │       └── generator/
 │           └── index.html  # Frontend interface
+├── Dockerfile              # Docker image configuration
+├── docker-compose.yml      # Docker Compose configuration
+├── .dockerignore           # Docker build exclusions
+├── .gitignore              # Git exclusions
+├── requirements.txt        # Python dependencies
 ├── manage.py
 └── README.md
 ```
@@ -141,8 +242,16 @@ You can customize the generated code templates by editing the functions in `gene
 
 ## Requirements
 
-- Python 3.x
+### For Docker Setup
+- Docker 20.10+
+- Docker Compose 2.0+
+
+### For Local Setup (without Docker)
+- Python 3.8+
 - Django 4.2+
+- pip (Python package manager)
+
+All Python dependencies are listed in `requirements.txt`
 
 ## License
 
